@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>OptionDesk v2.2.1</title>
+<style>
+:root{--bg:#05070b;--card:#0b1118;--card2:#101823;--line:#1e2d3e;--text:#d9e7f2;--muted:#6f879b;--cyan:#00d4f0;--green:#34f58a;--yellow:#ffbe38;--red:#ff4966;--purple:#b87aff;--shadow:0 14px 40px rgba(0,0,0,.35)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(900px 500px at 100% -10%,rgba(0,212,240,.18),transparent 60%),radial-gradient(600px 400px at -10% 100%,rgba(52,245,138,.13),transparent 60%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Arial,sans-serif;font-size:14px;min-height:100vh;padding-bottom:96px;-webkit-tap-highlight-color:transparent}
+body.modal-open{overflow:hidden}
+header{position:sticky;top:0;z-index:20;background:rgba(5,7,11,.84);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:14px 14px 10px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.5px}.logo span{color:var(--cyan)}
+.sub{color:var(--muted);font-size:11px;margin-top:3px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:12px 14px 6px;position:sticky;top:69px;z-index:18;background:rgba(5,7,11,.72);backdrop-filter:blur(16px)}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:8px 12px;font-size:12px;white-space:nowrap}
+.tab.active{border-color:var(--cyan);color:var(--cyan);background:rgba(0,212,240,.08)}
+main{padding:10px 14px}
+.grid{display:grid;gap:10px}.stats{grid-template-columns:repeat(2,1fr)}
+@media(min-width:760px){main{max-width:1180px;margin:0 auto}.stats{grid-template-columns:repeat(5,1fr)}.positions{grid-template-columns:repeat(2,1fr)}.analysis-grid{grid-template-columns:1fr 1fr}}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,.01)),var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.stat{padding:14px}.label{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.9px}.value{font-size:21px;font-weight:800;margin-top:5px}
+.cyan{color:var(--cyan)}.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}.purple{color:var(--purple)}.muted{color:var(--muted)}
+.section-title{font-weight:800;font-size:15px;margin:18px 2px 9px;display:flex;justify-content:space-between;align-items:center}
+.btn{border:0;border-radius:12px;padding:11px 14px;background:var(--cyan);color:#001014;font-weight:800;font-size:13px;cursor:pointer;touch-action:manipulation}
+.btn.secondary{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.btn.danger{background:rgba(255,73,102,.13);color:var(--red);border:1px solid rgba(255,73,102,.35)}
+.btn.small{padding:8px 10px;border-radius:10px;font-size:12px}
+input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:11px 12px;font-size:16px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan)}
+.form{padding:14px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field.full{grid-column:1/-1}
+.field label{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.8px;margin:0 0 5px 3px}
+.hint{font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px}
+.position{padding:13px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.ticker{font-size:20px;font-weight:900;color:var(--cyan)}
+.badge{display:inline-flex;align-items:center;border-radius:999px;padding:4px 8px;font-size:10px;font-weight:800;border:1px solid var(--line);color:var(--muted);margin-left:5px}
+.badge.open{color:var(--cyan);background:rgba(0,212,240,.08);border-color:rgba(0,212,240,.28)}
+.badge.assigned{color:var(--yellow);background:rgba(255,190,56,.08);border-color:rgba(255,190,56,.28)}
+.badge.closed{color:var(--green);background:rgba(52,245,138,.08);border-color:rgba(52,245,138,.28)}
+.badge.alert{color:var(--red);background:rgba(255,73,102,.09);border-color:rgba(255,73,102,.3)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.metric{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.055);border-radius:12px;padding:9px}
+.metric .m-label{font-size:10px;color:var(--muted)}.metric .m-val{font-size:15px;font-weight:800;margin-top:3px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.progress{height:8px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden;margin-top:8px}.progress>div{height:100%;border-radius:999px}
+.reco{margin-top:12px;padding:11px;border-radius:13px;border:1px solid var(--line);font-weight:800}
+.reco.hold{color:var(--green);background:rgba(52,245,138,.06);border-color:rgba(52,245,138,.25)}
+.reco.close{color:var(--yellow);background:rgba(255,190,56,.07);border-color:rgba(255,190,56,.28)}
+.reco.defend{color:var(--red);background:rgba(255,73,102,.08);border-color:rgba(255,73,102,.3)}
+.reco.watch{color:var(--cyan);background:rgba(0,212,240,.07);border-color:rgba(0,212,240,.25)}
+.reco.accept{color:var(--purple);background:rgba(184,122,255,.08);border-color:rgba(184,122,255,.28)}
+.modal{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);display:none;align-items:flex-end}
+.modal.show{display:flex}
+.sheet{width:100%;max-height:92dvh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:14px;box-shadow:var(--shadow);-webkit-overflow-scrolling:touch}
+@media(min-width:760px){.modal{align-items:center;justify-content:center}.sheet{max-width:860px;border-radius:22px}}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.sheet-title{font-weight:900;font-size:18px}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.table{width:100%;border-collapse:collapse;font-size:12px}.table th,.table td{padding:8px;border-bottom:1px solid var(--line);text-align:left}.table th{color:var(--muted);font-size:10px}
+.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:25;border-radius:999px;padding:15px 18px;box-shadow:0 10px 28px rgba(0,212,240,.25)}
+.notice{padding:12px;border-radius:14px;border:1px solid rgba(255,190,56,.3);background:rgba(255,190,56,.06);color:#ffd37a;line-height:1.55}
+.score-line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.score-line:last-child{border-bottom:0}.score-name{font-size:12px;font-weight:800}.score-detail{font-size:11px;color:var(--muted);line-height:1.45;margin-top:2px}.score-num{font-size:18px;font-weight:900}
+.rule-list{margin:0;padding-left:18px;color:var(--muted);font-size:12px;line-height:1.55}.rule-list li{margin:5px 0}
+.kicker{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.9px}
+.big-reco{padding:16px;border-radius:16px;border:1px solid var(--line);margin-bottom:10px}.big-reco .title{font-size:23px;font-weight:900}.big-reco .subline{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+#errorBox{display:none;margin:14px;padding:12px;border:1px solid rgba(255,73,102,.45);background:rgba(255,73,102,.10);border-radius:14px;color:#ff9bab;white-space:pre-wrap;font-size:12px}
+</style>
+</head>
+<body>
+<header><div class="logo"><span>Option</span>Desk v2.2.1</div><div class="sub">Explainable Exit Engine · Sell Put / Covered Call · Local saved</div></header>
+<nav class="tabs">
+<button class="tab active" data-tab="dashboard" type="button">Dashboard</button>
+<button class="tab" data-tab="positions" type="button">Positions</button>
+<button class="tab" data-tab="portfolio" type="button">Portfolio</button>
+<button class="tab" data-tab="settings" type="button">Settings</button>
+</nav>
+<div id="errorBox"></div>
+<main>
+<section id="dashboard" class="page"></section>
+<section id="positions" class="page" style="display:none"></section>
+<section id="portfolio" class="page" style="display:none"></section>
+<section id="settings" class="page" style="display:none"></section>
+</main>
+<button class="btn fab" id="addTradeBtn" type="button">+ Trade</button>
+
+<div class="modal" id="tradeModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true">
+<div class="sheet-head"><div class="sheet-title" id="modalTitle">Add Trade</div><button class="btn secondary small" id="closeTradeBtn" type="button">Close</button></div>
+<form id="tradeForm" class="form card">
+<div class="form-grid">
+<input type="hidden" id="id">
+<div class="field"><label>Trade Date</label><input type="date" id="tradeDate" required></div>
+<div class="field"><label>Ticker</label><input id="ticker" placeholder="AMD" required></div>
+<div class="field"><label>Strategy</label><select id="strategy"><option>SELL_PUT</option><option>COVERED_CALL</option></select></div>
+<div class="field"><label>Status</label><select id="status"><option>OPEN</option><option>ASSIGNED</option><option>CLOSED</option><option>ROLLED</option><option>EXPIRED</option></select></div>
+<div class="field"><label>Contracts</label><input type="number" id="contracts" min="1" step="1" value="1" required></div>
+<div class="field"><label>Strike</label><input type="number" id="strike" step="0.01" required></div>
+<div class="field"><label>Expiry</label><input type="date" id="expiry" required></div>
+<div class="field"><label>Premium Sold</label><input type="number" id="premium" step="0.01" placeholder="11.00" required></div>
+<div class="field"><label>Current Option Price</label><input type="number" id="currentOption" step="0.01" placeholder="buy-to-close price"></div>
+<div class="field"><label>Spot Price</label><input type="number" id="spot" step="0.01" placeholder="current stock price"></div>
+<div class="field"><label>Margin / Contract</label><input type="number" id="margin" step="1" placeholder="5175"></div>
+<div class="field"><label>Close Price</label><input type="number" id="closePrice" step="0.01" placeholder="if closed"></div>
+<div class="field"><label>IV % Optional</label><input type="number" id="iv" step="0.1" placeholder="for expected move"></div>
+<div class="field"><label>Assigned Shares</label><input type="number" id="shares" step="1" placeholder="auto if assigned"></div>
+<div class="field full"><label>Notes</label><textarea id="notes" rows="2" placeholder="optional"></textarea></div>
+</div>
+<div class="hint">v2.2.1 用 Trade Date、Expiry、Margin、Premium、Current Option Price、Spot 来计算平仓效率、时间价值、Gamma/Assignment Watch。</div>
+<div class="actions"><button class="btn" type="submit">Save</button><button class="btn secondary" id="cancelTradeBtn" type="button">Cancel</button></div>
+</form></div></div>
+
+<div class="modal" id="analyzeModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true">
+<div class="sheet-head"><div class="sheet-title" id="analyzeTitle">Exit Analysis</div><button class="btn secondary small" id="closeAnalyzeBtn" type="button">Close</button></div>
+<div id="analyzeBody"></div></div></div>
+
+<script>
+(function(){
+"use strict";
+try{
+var TICKERS=["AVGO","CLS","AMD","NVDA","SNDK","WDC","LULU","CONY","PBR","CRWD","MU","TSLA"];
+var KEY="optiondesk_v221_explainable_exit";
+function el(id){return document.getElementById(id)}
+function todayISO(){return new Date().toISOString().slice(0,10)}
+function daysBetween(a,b){if(!a||!b)return 0;return Math.ceil((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/86400000)}
+function dte(exp){return exp?daysBetween(todayISO(),exp):0}
+function money(v){return (Number(v)||0).toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0})}
+function money2(v){return (Number(v)||0).toLocaleString(undefined,{style:"currency",currency:"USD",minimumFractionDigits:2,maximumFractionDigits:2})}
+function pct(v){return (Number(v)||0).toFixed(1)+"%"}
+function clamp(x,a,b){return Math.min(b,Math.max(a,x))}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]})}
+function safeLoad(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
+var state=safeLoad()||{cashReserve:50000,maxCashUsagePct:80,maxTickerPct:22,trades:[]};
+function persist(){localStorage.setItem(KEY,JSON.stringify(state))}
+function showModal(id){var m=el(id);if(!m)return;m.classList.add("show");m.setAttribute("aria-hidden","false");document.body.classList.add("modal-open")}
+function hideModal(id){var m=el(id);if(!m)return;m.classList.remove("show");m.setAttribute("aria-hidden","true");if(!el("tradeModal").classList.contains("show")&&!el("analyzeModal").classList.contains("show"))document.body.classList.remove("modal-open")}
+function openTrade(id){
+ var t=state.trades.find(function(x){return String(x.id)===String(id)});
+ el("modalTitle").textContent=t?"Edit Trade":"Add Trade";
+ ["id","tradeDate","ticker","strategy","status","contracts","strike","expiry","premium","currentOption","spot","margin","closePrice","iv","shares","notes"].forEach(function(k){var x=el(k);if(x)x.value=""});
+ el("tradeDate").value=todayISO();el("strategy").value="SELL_PUT";el("status").value="OPEN";el("contracts").value=1;
+ if(t){Object.keys(t).forEach(function(k){var x=el(k);if(x)x.value=t[k]==null?"":t[k]})}
+ showModal("tradeModal");setTimeout(function(){if(el("ticker"))el("ticker").focus()},80)
+}
+function closeTrade(){hideModal("tradeModal")}
+function saveTrade(ev){
+ ev.preventDefault();
+ function g(id){return el(id).value}
+ var trade={id:g("id")||String(Date.now()),tradeDate:g("tradeDate"),ticker:g("ticker").toUpperCase().trim(),strategy:g("strategy"),status:g("status"),contracts:+g("contracts"),strike:+g("strike"),expiry:g("expiry"),premium:+g("premium"),currentOption:g("currentOption")===""?null:+g("currentOption"),spot:g("spot")===""?null:+g("spot"),margin:g("margin")===""?null:+g("margin"),closePrice:g("closePrice")===""?null:+g("closePrice"),iv:g("iv")===""?null:+g("iv"),shares:g("shares")===""?null:+g("shares"),notes:g("notes")};
+ if(trade.status==="ASSIGNED"&&!trade.shares)trade.shares=trade.contracts*100;
+ var idx=state.trades.findIndex(function(x){return String(x.id)===String(trade.id)});
+ if(idx>=0)state.trades[idx]=trade;else state.trades.push(trade);
+ persist();closeTrade();render()
+}
+function deleteTrade(id){if(confirm("Delete this trade?")){state.trades=state.trades.filter(function(t){return String(t.id)!==String(id)});persist();render()}}
+function updateSetting(k,v){state[k]=Number(v);persist();render()}
+function exitEngine(x){
+ var reasons=[],hardFlags=[];
+ if(x.t.status==="ASSIGNED")return{score:0,action:"🟣 ASSIGNED: sell covered call next",cls:"accept",mode:"Wheel state changed from option risk to stock holding",reasons:["Put 已经被行权，仓位性质变成股票。下一步关注持股成本、covered call strike 和股价反弹空间。"],scoreParts:{profit:0,capital:0,time:0,proximity:0,assignment:0}};
+ if(x.itm){hardFlags.push("ITM");reasons.push("已 ITM：继续持有不再只是收时间价值，方向风险/接股风险成为主导。")}
+ if(x.remainingDTE<=7&&(x.distanceSigma===null?Math.abs(x.bufferPct==null?99:x.bufferPct)<3:x.distanceSigma<1)){hardFlags.push("Short DTE + near strike");reasons.push("DTE ≤ 7 且接近 strike：Gamma 风险会放大，最后一点 premium 不一定值得。")}
+ if(x.extrinsicPctOfCurrent!==null&&x.extrinsicPctOfCurrent<15&&x.itm){hardFlags.push("Low extrinsic while ITM");reasons.push("美式期权且 ITM、时间价值很低：Assignment Watch。")}
+ var profitScore=0;if(x.profitPct>=80)profitScore=30;else if(x.profitPct>=70)profitScore=24;else if(x.profitPct>=50)profitScore=16;else if(x.profitPct>=30)profitScore=8;
+ var capitalScore=0;if(x.annualRatio!==null){if(x.annualRatio<.25)capitalScore=25;else if(x.annualRatio<.5)capitalScore=18;else if(x.annualRatio<.75)capitalScore=10}else if(x.profitPct>=70)capitalScore=10;
+ var timeScore=0;if(x.remainingDTE>21&&x.profitPct>=50)timeScore=20;else if(x.remainingDTE>14&&x.profitPct>=70)timeScore=16;else if(x.remainingDTE<=7)timeScore=15;
+ var proximityScore=0;if(x.itm)proximityScore=15;else if(x.distanceSigma!==null){if(x.distanceSigma<.5)proximityScore=15;else if(x.distanceSigma<1)proximityScore=10;else if(x.distanceSigma<1.5)proximityScore=5}else if(x.bufferPct!==null){if(x.bufferPct<3)proximityScore=12;else if(x.bufferPct<6)proximityScore=7}
+ var assignmentScore=0;if(x.itm&&x.extrinsicPctOfCurrent!==null&&x.extrinsicPctOfCurrent<15)assignmentScore=10;else if(x.itm)assignmentScore=6;else if(x.remainingDTE<=7)assignmentScore=4;
+ var score=clamp(Math.round(profitScore+capitalScore+timeScore+proximityScore+assignmentScore),0,100),action="✅ HOLD",cls="hold",mode="Risk/reward still acceptable";
+ if(hardFlags.length){if(x.itm&&x.extrinsicPctOfCurrent!==null&&x.extrinsicPctOfCurrent<15){action="🔥 DEFEND / ROLL / ACCEPT ASSIGNMENT";cls="defend";mode="Hard risk: ITM + low extrinsic"}else if(x.itm){action="🔥 DEFEND / ROLL";cls="defend";mode="Hard risk: ITM"}else{action="⚠️ CLOSE / ROLL: Gamma risk";cls="watch";mode="Hard risk: short DTE near strike"}}
+ else if(x.profitPct>=75&&x.annualRatio!==null&&x.annualRatio<.5){action="💰 TAKE PROFIT";cls="close";mode="High profit + weakened capital efficiency";reasons.push("已拿走 ≥75% premium，且剩余年化效率低于入场年化的 50%。")}
+ else if(x.profitPct>=70&&x.remainingDTE>14){action="💰 CONSIDER CLOSE";cls="close";mode="Winner with time still left";reasons.push("盈利已较高且 DTE > 14：继续持有是在用较长时间暴露去赚剩余小额 premium。")}
+ else if(x.profitPct>=50&&x.annualRatio!==null&&x.annualRatio<.5&&x.remainingDTE>7){action="💸 CONSIDER CLOSE: capital efficiency down";cls="close";mode="Remaining trade is less attractive than entry";reasons.push("盈利过半，剩余年化效率低于入场年化的一半。")}
+ else if(x.remainingDTE<=7){action="⚠️ GAMMA WATCH";cls="watch";mode="Expiration week";reasons.push("进入到期周：即使 OTM，也要警惕价格接近 strike 后 Delta/Gamma 快速变化。")}
+ else reasons.push("未触发硬风险，剩余 premium / 时间 / 距离 strike 仍可接受。");
+ return{score:score,action:action,cls:cls,mode:mode,reasons:reasons,hardFlags:hardFlags,scoreParts:{profit:profitScore,capital:capitalScore,time:timeScore,proximity:proximityScore,assignment:assignmentScore}}
+}
+function calc(t){
+ var contracts=+t.contracts||0,premium=+t.premium||0,cur=+(t.currentOption==null?0:t.currentOption),strike=+t.strike||0,spot=+(t.spot==null?0:t.spot),marginPerContract=+(t.margin==null?0:t.margin);
+ var marginTotal=marginPerContract>0?marginPerContract*contracts:strike*100*contracts;
+ var originalDTE=Math.max(daysBetween(t.tradeDate,t.expiry),0),remainingDTE=Math.max(dte(t.expiry),0),notional=strike*100*contracts;
+ var maxLoss=t.strategy==="SELL_PUT"?Math.max(notional-premium*100*contracts,0):0;
+ var pnlOpen=(premium-cur)*100*contracts,pnlClosed=t.closePrice!==null?(premium-(+t.closePrice))*100*contracts:null,pnl=["CLOSED","ROLLED","EXPIRED"].includes(t.status)?(pnlClosed==null?pnlOpen:pnlClosed):pnlOpen;
+ var profitPct=premium>0?((premium-cur)/premium)*100:0,remainingPremium=cur*100*contracts;
+ var entryAnnual=(marginTotal>0&&originalDTE>0)?(premium*100*contracts/marginTotal)*(365/originalDTE)*100:null;
+ var remainingAnnual=(marginTotal>0&&remainingDTE>0)?(remainingPremium/marginTotal)*(365/remainingDTE)*100:null;
+ var annualRatio=(entryAnnual&&remainingAnnual!==null)?remainingAnnual/entryAnnual:null;
+ var buffer=t.strategy==="SELL_PUT"?spot-strike:strike-spot,bufferPct=spot>0?buffer/spot*100:null;
+ var intrinsic=t.strategy==="SELL_PUT"?Math.max(strike-spot,0):Math.max(spot-strike,0),extrinsic=Math.max(cur-intrinsic,0),extrinsicPctOfCurrent=cur>0?extrinsic/cur*100:null;
+ var itm=t.strategy==="SELL_PUT"?(spot>0&&spot<strike):(spot>0&&spot>strike);
+ var dailyRemainingPremium=remainingDTE>0?remainingPremium/remainingDTE:remainingPremium;
+ var thetaToRisk=(Math.abs(buffer)>0&&remainingDTE>0&&spot>0)?dailyRemainingPremium/(Math.abs(buffer)*100*contracts):null;
+ var expectedMoveToExpiryPct=(t.iv&&remainingDTE>0)?(+t.iv)*Math.sqrt(remainingDTE/365):null;
+ var distanceSigma=(expectedMoveToExpiryPct&&bufferPct!==null)?Math.abs(bufferPct)/expectedMoveToExpiryPct:null;
+ var out={t:t,contracts:contracts,premium:premium,cur:cur,strike:strike,spot:spot,originalDTE:originalDTE,remainingDTE:remainingDTE,marginTotal:marginTotal,notional:notional,pnl:pnl,profitPct:profitPct,remainingPremium:remainingPremium,entryAnnual:entryAnnual,remainingAnnual:remainingAnnual,annualRatio:annualRatio,buffer:buffer,bufferPct:bufferPct,intrinsic:intrinsic,extrinsic:extrinsic,extrinsicPctOfCurrent:extrinsicPctOfCurrent,itm:itm,dailyRemainingPremium:dailyRemainingPremium,thetaToRisk:thetaToRisk,expectedMoveToExpiryPct:expectedMoveToExpiryPct,distanceSigma:distanceSigma,maxLoss:maxLoss};
+ var exit=exitEngine(out);Object.keys(exit).forEach(function(k){out[k]=exit[k]});return out
+}
+function openOptionTrades(){return state.trades.filter(function(t){return t.status==="OPEN"})}
+function assignedTrades(){return state.trades.filter(function(t){return t.status==="ASSIGNED"})}
+function activeTrades(){return state.trades.filter(function(t){return["OPEN","ASSIGNED"].includes(t.status)})}
+function portfolio(){var open=openOptionTrades(),assigned=assignedTrades(),totalNotional=0,totalMargin=0,unreal=0,realized=0,byTicker={};open.forEach(function(t){var c=calc(t);totalNotional+=c.notional;totalMargin+=c.marginTotal;unreal+=c.pnl;byTicker[t.ticker]=(byTicker[t.ticker]||0)+c.marginTotal});state.trades.filter(function(t){return["CLOSED","ROLLED","EXPIRED"].includes(t.status)}).forEach(function(t){realized+=calc(t).pnl});return{open:open,assigned:assigned,totalNotional:totalNotional,totalMargin:totalMargin,cashUsagePct:state.cashReserve>0?totalMargin/state.cashReserve*100:0,unreal:unreal,realized:realized,byTicker:byTicker}}
+function statCard(label,value,cls){return '<div class="card stat"><div class="label">'+label+'</div><div class="value '+(cls||"")+'">'+value+'</div></div>'}
+function positionCard(t,c){return '<div class="card position"><div class="row"><div><span class="ticker">'+esc(t.ticker)+'</span><span class="badge '+(t.status==="ASSIGNED"?"assigned":t.status==="OPEN"?"open":"closed")+'">'+esc(t.status)+'</span><span class="badge">'+esc(t.strategy.replace("_"," "))+'</span></div><div class="'+(c.pnl>=0?"green":"red")+'" style="font-weight:900">'+money(c.pnl)+'</div></div><div class="metrics"><div class="metric"><div class="m-label">DTE</div><div class="m-val '+(c.remainingDTE<=7?"red":c.remainingDTE<=21?"yellow":"")+'">'+c.remainingDTE+'d</div></div><div class="metric"><div class="m-label">Profit %</div><div class="m-val '+(c.profitPct>=50?"green":"")+'">'+pct(c.profitPct)+'</div></div><div class="metric"><div class="m-label">Exit Score</div><div class="m-val '+(c.score>=70?"red":c.score>=45?"yellow":"green")+'">'+c.score+'</div></div><div class="metric"><div class="m-label">Entry Ann.</div><div class="m-val">'+(c.entryAnnual===null?"—":pct(c.entryAnnual))+'</div></div><div class="metric"><div class="m-label">Remain Ann.</div><div class="m-val '+(c.annualRatio!==null&&c.annualRatio<.5?"yellow":"")+'">'+(c.remainingAnnual===null?"—":pct(c.remainingAnnual))+'</div></div><div class="metric"><div class="m-label">Buffer</div><div class="m-val '+(c.itm?"red":(c.bufferPct!==null&&c.bufferPct<5?"yellow":""))+'">'+(c.bufferPct===null?"—":pct(c.bufferPct))+'</div></div></div><div class="reco '+c.cls+'">'+c.action+'</div><div class="hint">'+esc(c.mode)+' · Original DTE: '+c.originalDTE+'d · Remaining Premium: '+money(c.remainingPremium)+' · Margin: '+money(c.marginTotal)+'</div><div class="actions">'+(t.status==="OPEN"?'<button class="btn small js-analyze" type="button" data-id="'+esc(t.id)+'">⚡ Explain</button>':"")+'<button class="btn secondary small js-edit" type="button" data-id="'+esc(t.id)+'">Edit</button><button class="btn danger small js-delete" type="button" data-id="'+esc(t.id)+'">Delete</button></div></div>'}
+function renderDashboard(){var p=portfolio(),allow=p.cashUsagePct<state.maxCashUsagePct,worst=openOptionTrades().map(function(t){return{t:t,c:calc(t)}}).sort(function(a,b){return b.c.score-a.c.score})[0];el("dashboard").innerHTML='<div class="grid stats">'+statCard("Open Options",p.open.length,"cyan")+statCard("Assigned",p.assigned.length,"yellow")+statCard("Margin Usage",pct(p.cashUsagePct),p.cashUsagePct>state.maxCashUsagePct?"red":"green")+statCard("Unrealized P/L",money(p.unreal),p.unreal>=0?"green":"red")+statCard("Open Margin",money(p.totalMargin),"")+'</div><div class="section-title">Trading Gate</div><div class="card position"><div class="row"><div><div class="label">Can open new sell put?</div><div class="value '+(allow?"green":"red")+'">'+(allow?"YES":"NO")+'</div></div><div class="badge '+(allow?"open":"alert")+'">'+pct(p.cashUsagePct)+' used</div></div><div class="progress"><div style="width:'+Math.min(p.cashUsagePct,100)+'%;background:'+(allow?"var(--green)":"var(--red)")+'"></div></div><div class="hint">规则：Margin Usage 高于 '+state.maxCashUsagePct+'% 时，系统建议停止新增 Sell Put，优先平仓/降低风险。</div></div>'+(worst?'<div class="section-title">Highest Exit Score</div>'+positionCard(worst.t,worst.c):'<div class="empty card">还没有仓位。点右下角 + Trade 开始。</div>')}
+function renderPositions(){var rows=activeTrades().sort(function(a,b){return calc(b).score-calc(a).score});el("positions").innerHTML='<div class="section-title">Positions <span class="muted">'+rows.length+'</span></div><div class="positions grid">'+(rows.length?rows.map(function(t){return positionCard(t,calc(t))}).join(""):'<div class="empty card">No active positions.</div>')+'</div>'}
+function renderPortfolio(){var p=portfolio(),tickerRows=Object.keys(p.byTicker).sort(function(a,b){return p.byTicker[b]-p.byTicker[a]}).map(function(tk){var v=p.byTicker[tk],percent=p.totalMargin?v/p.totalMargin*100:0,bad=percent>state.maxTickerPct;return '<tr><td>'+esc(tk)+'</td><td>'+money(v)+'</td><td class="'+(bad?"red":"green")+'">'+pct(percent)+'</td><td>'+(bad?"⚠️ Too concentrated":"OK")+'</td></tr>'}).join("");el("portfolio").innerHTML='<div class="grid stats">'+statCard("Cash Reserve",money(state.cashReserve),"cyan")+statCard("Option Notional",money(p.totalNotional),"")+statCard("Margin Usage",pct(p.cashUsagePct),p.cashUsagePct>state.maxCashUsagePct?"red":"green")+statCard("Realized P/L",money(p.realized),p.realized>=0?"green":"red")+'</div><div class="section-title">Ticker Concentration</div><div class="card position"><table class="table"><thead><tr><th>Ticker</th><th>Margin</th><th>%</th><th>Status</th></tr></thead><tbody>'+(tickerRows||'<tr><td colspan="4" class="muted">No open positions</td></tr>')+'</tbody></table></div><div class="section-title">Assigned Stock</div><div class="card position">'+(assignedTrades().length?assignedTrades().map(function(t){return '<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div><b>'+esc(t.ticker)+'</b><div class="hint">'+(t.shares||t.contracts*100)+' shares assigned @ strike $'+t.strike+'</div></div><button class="btn secondary small js-edit" type="button" data-id="'+esc(t.id)+'">Edit</button></div>'}).join(""):'<div class="empty">No assigned shares.</div>')+'</div>'}
+function renderSettings(){el("settings").innerHTML='<div class="section-title">Settings</div><div class="card form"><div class="form-grid"><div class="field"><label>Cash Reserve</label><input type="number" value="'+state.cashReserve+'" data-setting="cashReserve"></div><div class="field"><label>Max Margin Usage %</label><input type="number" value="'+state.maxCashUsagePct+'" data-setting="maxCashUsagePct"></div><div class="field"><label>Max Ticker Concentration %</label><input type="number" value="'+state.maxTickerPct+'" data-setting="maxTickerPct"></div></div><div class="section-title">v2.2.1 Exit Engine Logic</div><div class="notice"><b>不使用固定目标收益。</b><br>系统比较 Entry Annualized vs Remaining Annualized：如果剩余效率低于入场效率的一半，并且已经赚到足够 premium，就倾向平仓。<br><br>Exit Score = Profit Capture(30) + Capital Efficiency(25) + Time Risk(20) + Strike Proximity(15) + Assignment Watch(10)。</div><div class="section-title">Ticker Universe</div><div class="notice">'+TICKERS.join(" · ")+'<br><br>当前版本仍手动输入股价/期权价。IV 是可选项，用于把距离 strike 转成 expected-move sigma。</div></div>'}
+function scoreLine(name,score,max,detail){var cls=score/max>.7?"red":score/max>.4?"yellow":"green";return '<div class="score-line"><div><div class="score-name">'+name+'</div><div class="score-detail">'+detail+'</div></div><div class="score-num '+cls+'">'+score+'/'+max+'</div></div>'}
+function analyze(id){var t=state.trades.find(function(x){return String(x.id)===String(id)});if(!t)return;var c=calc(t),sp=c.scoreParts||{};el("analyzeTitle").textContent="⚡ "+t.ticker+" "+t.strategy+" $"+t.strike;el("analyzeBody").innerHTML='<div class="big-reco reco '+c.cls+'"><div class="kicker">System recommendation</div><div class="title">'+c.action+'</div><div class="subline">'+esc(c.mode)+'</div></div><div class="grid stats">'+statCard("Exit Score",c.score,c.score>=70?"red":c.score>=45?"yellow":"green")+statCard("Profit Locked",pct(c.profitPct),c.profitPct>=50?"green":"")+statCard("Remaining Premium",money(c.remainingPremium),"yellow")+statCard("Entry Ann.",c.entryAnnual===null?"—":pct(c.entryAnnual),"cyan")+statCard("Remaining Ann.",c.remainingAnnual===null?"—":pct(c.remainingAnnual),c.annualRatio!==null&&c.annualRatio<.5?"yellow":"")+'</div><div class="grid analysis-grid" style="margin-top:10px"><div class="card position"><div class="section-title" style="margin-top:0">Score Breakdown</div>'+scoreLine("Profit Capture",sp.profit,30,"Profit locked "+pct(c.profitPct)+". ≥50% starts winner-management zone; ≥75–80% strongly favors taking profit if other efficiency signals agree.")+scoreLine("Capital Efficiency",sp.capital,25,c.annualRatio===null?"Need margin + DTE data to compare efficiency.":"Remaining annualized is "+(c.annualRatio*100).toFixed(0)+"% of entry annualized. <50% means the trade is much less attractive than entry.")+scoreLine("Time Risk",sp.time,20,"Remaining DTE "+c.remainingDTE+"d. Long remaining DTE with high profit means capital may be better recycled; very short DTE raises gamma risk.")+scoreLine("Strike Proximity",sp.proximity,15,c.distanceSigma!==null?"Distance to strike is "+c.distanceSigma.toFixed(2)+" expected-move sigma. Lower sigma means strike is closer in risk-adjusted terms.":"Buffer is "+(c.bufferPct===null?"unknown":pct(c.bufferPct))+". Add IV to estimate expected-move sigma.")+scoreLine("Assignment Watch",sp.assignment,10,c.itm?"ITM. Extrinsic value is "+money2(c.extrinsic)+" ("+(c.extrinsicPctOfCurrent===null?"—":pct(c.extrinsicPctOfCurrent))+" of option price). Low extrinsic increases assignment watch.":"OTM. Assignment risk is lower unless approaching expiry/strike.")+'</div><div class="card position"><div class="section-title" style="margin-top:0">Key Diagnostics</div><div class="metrics"><div class="metric"><div class="m-label">DTE</div><div class="m-val">'+c.remainingDTE+'d</div></div><div class="metric"><div class="m-label">Original DTE</div><div class="m-val">'+c.originalDTE+'d</div></div><div class="metric"><div class="m-label">Buffer</div><div class="m-val '+(c.itm?"red":"")+'">'+(c.bufferPct===null?"—":pct(c.bufferPct))+'</div></div><div class="metric"><div class="m-label">Intrinsic</div><div class="m-val">'+money2(c.intrinsic)+'</div></div><div class="metric"><div class="m-label">Extrinsic</div><div class="m-val">'+money2(c.extrinsic)+'</div></div><div class="metric"><div class="m-label">Distance σ</div><div class="m-val">'+(c.distanceSigma===null?"—":c.distanceSigma.toFixed(2)+"σ")+'</div></div></div><div class="section-title">Reasons</div><ul class="rule-list">'+c.reasons.map(function(r){return "<li>"+esc(r)+"</li>"}).join("")+'</ul></div></div><div class="card position" style="margin-top:10px"><div class="section-title" style="margin-top:0">Interpretation</div><ul class="rule-list"><li><b>Entry Annualized</b>：用开仓 premium / 保证金 / 原始 DTE 衡量这笔交易入场时的资金效率。</li><li><b>Remaining Annualized</b>：用当前期权价格 / 保证金 / 剩余 DTE 衡量继续持有还能赚的资金效率。</li><li><b>Capital Efficiency</b>：如果剩余效率明显低于入场效率，说明这笔交易已经“变差”，平仓释放资金更合理。</li><li><b>Assignment Watch</b>：美式期权在 ITM 且时间价值低时，接股风险上升。</li></ul></div>'+positionCard(t,c);showModal("analyzeModal")}
+function render(){renderDashboard();renderPositions();renderPortfolio();renderSettings()}
+function bindEvents(){
+ el("addTradeBtn").addEventListener("click",function(){openTrade()});
+ el("closeTradeBtn").addEventListener("click",closeTrade);el("cancelTradeBtn").addEventListener("click",closeTrade);el("closeAnalyzeBtn").addEventListener("click",function(){hideModal("analyzeModal")});el("tradeForm").addEventListener("submit",saveTrade);
+ document.querySelectorAll(".tab").forEach(function(btn){btn.addEventListener("click",function(){var tab=btn.getAttribute("data-tab");document.querySelectorAll(".tab").forEach(function(b){b.classList.toggle("active",b===btn)});document.querySelectorAll(".page").forEach(function(p){p.style.display=p.id===tab?"block":"none"})})});
+ document.body.addEventListener("click",function(e){var x=e.target.closest(".js-edit");if(x){openTrade(x.getAttribute("data-id"));return}x=e.target.closest(".js-delete");if(x){deleteTrade(x.getAttribute("data-id"));return}x=e.target.closest(".js-analyze");if(x){analyze(x.getAttribute("data-id"));return}if(e.target.id==="tradeModal")closeTrade();if(e.target.id==="analyzeModal")hideModal("analyzeModal")});
+ document.body.addEventListener("change",function(e){var x=e.target.closest("[data-setting]");if(x)updateSetting(x.getAttribute("data-setting"),x.value)});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeTrade();hideModal("analyzeModal")}})
+}
+bindEvents();render();
+window.OptionDeskDebug={openTrade:openTrade,state:function(){return state},reset:function(){localStorage.removeItem(KEY);location.reload()}};
+}catch(err){
+ var box=document.getElementById("errorBox");if(box){box.style.display="block";box.textContent="启动失败：\n"+(err&&err.message?err.message:String(err));}
+ console.error(err);
+}
+})();
+</script>
+</body>
+</html>
